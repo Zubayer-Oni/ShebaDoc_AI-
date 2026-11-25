@@ -108,10 +108,14 @@
                                 </p>
                             @endif
 
-                            <div class="mt-auto pt-6">
+                            <div class="mt-auto pt-6 flex gap-2">
                                 <a href="{{ route('doctors.show', $doctor) }}"
-                                   class="block rounded-xl bg-teal-700 px-4 py-3 text-center font-semibold text-white hover:bg-teal-800">
-                                    View Doctor Profile
+                                   class="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-center text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                                    View Profile
+                                </a>
+                                <a href="{{ route('appointments.create', ['doctor_id' => $doctor->id, 'specialty' => $doctor->specialty]) }}"
+                                   class="flex-1 rounded-xl bg-teal-700 py-2.5 text-center text-xs font-bold text-white shadow-sm hover:bg-teal-800 transition">
+                                    Book Visit &rarr;
                                 </a>
                             </div>
 
