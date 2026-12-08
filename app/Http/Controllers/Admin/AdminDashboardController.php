@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
@@ -13,18 +14,19 @@ class AdminDashboardController extends Controller
     {
         $totalDoctors = Doctor::count();
         $availableDoctors = Doctor::where('is_available', true)->count();
-        $totalPatients = User::where('role', 'patient')->count();
+        $totalPatients = User::where('role', 'patient')->orWhereNull('role')->count();
         $totalAppointments = Appointment::count();
         $completedAppointments = Appointment::where('status', 'completed')->count();
         $confirmedAppointments = Appointment::where('status', 'confirmed')->count();
 
         $recentAppointments = Appointment::with(['user', 'doctor'])
-            ->latest()
+            ->latest('created_at')
             ->take(8)
             ->get();
 
-        $specialtyCounts = Doctor::selectRaw('specialty, count(*) as count')
+        $specialtyStats = Doctor::select('specialty', DB::raw('count(*) as count'))
             ->groupBy('specialty')
+            ->orderByDesc('count')
             ->get();
 
         return view('admin.dashboard', compact(
@@ -35,7 +37,7 @@ class AdminDashboardController extends Controller
             'completedAppointments',
             'confirmedAppointments',
             'recentAppointments',
-            'specialtyCounts'
+            'specialtyStats'
         ));
     }
 }

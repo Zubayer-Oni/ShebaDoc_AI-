@@ -39,6 +39,12 @@
             </div>
         </div>
 
+        @if (session('success'))
+            <div class="rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm font-semibold text-teal-800">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
             @if ($appointments->isEmpty())
                 <div class="p-12 text-center text-slate-400">
@@ -80,7 +86,6 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                                {{-- Quick Status Transitions --}}
                                 @if ($apt->status !== 'confirmed' && $apt->status !== 'completed')
                                     <form action="{{ route('doctor.appointments.status', $apt->id) }}" method="POST" class="inline">
                                         @csrf

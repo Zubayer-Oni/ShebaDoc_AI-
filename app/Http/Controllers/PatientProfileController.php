@@ -54,6 +54,8 @@ class PatientProfileController extends Controller
             ? \Carbon\Carbon::parse($validated['date_of_birth'])->age
             : null;
 
+        $user->update(['name' => $validated['name']]);
+
         $user->patient()->updateOrCreate(
             ['user_id' => $user->id],
             $validated

@@ -18,11 +18,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Admin account
-        $admin = User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => 'admin@shebadoc.com'],
             [
                 'name' => 'System Administrator',
-                'password' => bcrypt('password123'),
+                'password' => 'password123',
                 'role' => 'admin',
                 'email_verified_at' => now(),
             ]
@@ -33,9 +33,21 @@ class DatabaseSeeder extends Seeder
             ['email' => 'patient@shebadoc.com'],
             [
                 'name' => 'Rahim Chowdhury',
-                'password' => bcrypt('password123'),
+                'password' => 'password123',
                 'role' => 'patient',
                 'email_verified_at' => now(),
+            ]
+        );
+
+        $patient->patient()->updateOrCreate(
+            ['user_id' => $patient->id],
+            [
+                'name' => 'Rahim Chowdhury',
+                'age' => 31,
+                'gender' => 'Male',
+                'phone' => '01711000111',
+                'date_of_birth' => '1995-03-14',
+                'address' => 'House 12, Road 4, Dhanmondi, Dhaka',
             ]
         );
 
@@ -58,9 +70,9 @@ class DatabaseSeeder extends Seeder
                     'specialty' => $cardioDoctor->specialty,
                     'doctor_name' => $cardioDoctor->name,
                     'symptoms' => 'Mild chest discomfort and palpitations after climbing stairs for 3 days.',
-                    'ai_triage_note' => 'AI Triage: Identified cardiovascular symptoms (palpitations, exertional chest tightness). Routed to Cardiology with medium-high priority.',
+                    'ai_triage_note' => 'AI Triage: Identified cardiovascular symptoms (palpitations, exertional chest tightness). Routed to Cardiology.',
                     'status' => 'confirmed',
-                    'meeting_link' => 'https://meet.shebadoc.com/room-' . substr(md5($patient->id . $cardioDoctor->id), 0, 8),
+                    'meeting_link' => 'https://meet.jit.si/shebadoc-' . substr(md5($patient->id . $cardioDoctor->id), 0, 10),
                 ]
             );
 
@@ -69,7 +81,7 @@ class DatabaseSeeder extends Seeder
                     'user_id' => $patient->id,
                     'doctor_id' => $cardioDoctor->id,
                     'appointment_date' => now()->addDays(2)->toDateString(),
-                    'appointment_time' => '03:30 PM',
+                    'appointment_time' => '03:00 PM',
                 ],
                 [
                     'specialty' => $cardioDoctor->specialty,
@@ -101,5 +113,3 @@ class DatabaseSeeder extends Seeder
         }
     }
 }
-
-

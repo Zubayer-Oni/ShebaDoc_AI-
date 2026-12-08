@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Doctor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DoctorDashboardController extends Controller
@@ -54,15 +53,17 @@ class DoctorDashboardController extends Controller
         ));
     }
 
-    public function toggleAvailability(Request $request)
+    public function toggleAvailability()
     {
         $doctor = Auth::user()->doctor;
 
-        if ($doctor) {
-            $doctor->update([
-                'is_available' => !$doctor->is_available,
-            ]);
+        if (!$doctor) {
+            abort(403, 'No doctor profile found.');
         }
+
+        $doctor->update([
+            'is_available' => !$doctor->is_available,
+        ]);
 
         return back()->with('success', 'Your consultation availability status has been updated.');
     }

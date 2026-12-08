@@ -45,7 +45,6 @@
 
         {{-- Metrics Grid --}}
         <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            
             <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Today's Schedule</p>
                 <div class="mt-3 flex items-baseline justify-between">
@@ -77,7 +76,6 @@
                     <span class="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Earnings</span>
                 </div>
             </div>
-
         </section>
 
         {{-- Today's Schedule Table --}}
@@ -101,7 +99,7 @@
                         @foreach ($todayAppointments as $apt)
                             <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-slate-50/60 transition">
                                 <div class="space-y-1">
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex items-center gap-2 flex-wrap">
                                         <span class="rounded-lg bg-teal-100/70 text-teal-900 px-2.5 py-1 text-xs font-extrabold">
                                             ⏰ {{ $apt->appointment_time }}
                                         </span>
@@ -136,7 +134,6 @@
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                    {{-- Quick Actions --}}
                                     @if ($apt->status !== 'confirmed' && $apt->status !== 'completed')
                                         <form action="{{ route('doctor.appointments.status', $apt->id) }}" method="POST" class="inline">
                                             @csrf

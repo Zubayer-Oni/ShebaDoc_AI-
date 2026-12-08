@@ -76,24 +76,20 @@ class MultiRoleAccessTest extends TestCase
             'is_available' => true,
         ]);
 
-        // Accessing base /dashboard redirects doctor to /doctor/dashboard
         $this->actingAs($doctorUser)
             ->get('/dashboard')
             ->assertRedirect(route('doctor.dashboard'));
 
-        // Accessing doctor dashboard
         $response = $this->actingAs($doctorUser)->get('/doctor/dashboard');
         $response->assertOk()
             ->assertSee('PHYSICIAN PORTAL')
             ->assertSee('Dr. Test Cardiologist');
 
-        // Accessing doctor appointments
         $this->actingAs($doctorUser)
             ->get('/doctor/appointments')
             ->assertOk()
             ->assertSee('Patient Consultation Queue');
 
-        // Toggle doctor availability
         $this->actingAs($doctorUser)
             ->patch(route('doctor.availability'))
             ->assertRedirect();
@@ -122,24 +118,20 @@ class MultiRoleAccessTest extends TestCase
             'role' => 'admin',
         ]);
 
-        // Base dashboard redirect for admin
         $this->actingAs($admin)
             ->get('/dashboard')
             ->assertRedirect(route('admin.dashboard'));
 
-        // Admin dashboard
         $this->actingAs($admin)
             ->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('System Operations Center');
 
-        // Doctors list
         $this->actingAs($admin)
             ->get('/admin/doctors')
             ->assertOk()
             ->assertSee('Physician Management');
 
-        // Admin can create a new doctor with linked user
         $doctorPayload = [
             'name' => 'Dr. New Specialist',
             'email' => 'new.specialist@shebadoc.com',
@@ -168,7 +160,6 @@ class MultiRoleAccessTest extends TestCase
             'specialty' => 'Neurology',
         ]);
 
-        // Admin can view all appointments
         $this->actingAs($admin)
             ->get('/admin/appointments')
             ->assertOk()
@@ -205,7 +196,6 @@ class MultiRoleAccessTest extends TestCase
             'status' => 'pending',
         ]);
 
-        // 1. Doctor confirms appointment
         $this->actingAs($doctorUser)
             ->patch(route('doctor.appointments.status', $appointment->id), [
                 'status' => 'confirmed',
@@ -218,7 +208,6 @@ class MultiRoleAccessTest extends TestCase
         $this->assertNotNull($appointment->meeting_link);
         $this->assertStringContainsString('https://meet.jit.si/shebadoc-', $appointment->meeting_link);
 
-        // 2. Doctor can reject appointment
         $this->actingAs($doctorUser)
             ->patch(route('doctor.appointments.status', $appointment->id), [
                 'status' => 'rejected',
@@ -229,7 +218,6 @@ class MultiRoleAccessTest extends TestCase
         $appointment->refresh();
         $this->assertEquals('rejected', $appointment->status);
 
-        // 3. Doctor can complete appointment with consultation notes
         $this->actingAs($doctorUser)
             ->patch(route('doctor.appointments.status', $appointment->id), [
                 'status' => 'completed',
@@ -242,7 +230,6 @@ class MultiRoleAccessTest extends TestCase
         $this->assertEquals('completed', $appointment->status);
         $this->assertEquals('Advised ECG and lifestyle changes. Patient stable.', $appointment->consultation_notes);
 
-        // 4. Another doctor cannot modify this doctor's appointment
         $otherDoctorUser = User::factory()->create(['role' => 'doctor']);
         Doctor::create([
             'user_id' => $otherDoctorUser->id,

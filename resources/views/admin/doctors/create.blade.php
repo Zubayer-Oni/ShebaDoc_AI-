@@ -9,13 +9,13 @@
                 Onboard New Physician
             </h1>
             <p class="text-xs text-slate-500">
-                Registers a certified medical doctor with system credentials and hospital department placement
+                Create a clinical profile and login account for a new specialist doctor
             </p>
         </div>
 
         @if ($errors->any())
             <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
-                <p class="font-bold">Please correct the following errors:</p>
+                <p class="font-bold">Please fix the following errors:</p>
                 <ul class="mt-1 list-disc list-inside">
                     @foreach ($errors->all() as $err)
                         <li>{{ $err }}</li>
@@ -34,7 +34,7 @@
                             Physician Full Name *
                         </label>
                         <input id="name" type="text" name="name" value="{{ old('name') }}" required
-                               placeholder="e.g. Dr. Sabrina Haque"
+                               placeholder="e.g., Dr. Mahmudul Hasan"
                                class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">
                     </div>
 
@@ -52,28 +52,23 @@
                     </div>
                 </div>
 
-                {{-- User Login Credentials Section --}}
-                <div class="rounded-2xl bg-teal-50/60 border border-teal-200/70 p-4 space-y-4">
-                    <span class="text-xs font-bold text-teal-900 block">
-                        🔑 Doctor Login Account Credentials
-                    </span>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Doctor Login Email *
-                            </label>
-                            <input id="email" type="email" name="email" value="{{ old('email') }}" required
-                                   placeholder="doctor.name@shebadoc.com"
-                                   class="w-full rounded-xl border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-teal-600 focus:ring-teal-600">
-                        </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                            Doctor Login Email *
+                        </label>
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                               placeholder="e.g., dr.mahmud@shebadoc.com"
+                               class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">
+                    </div>
 
-                        <div>
-                            <label for="password" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Password (Defaults to 'password123')
-                            </label>
-                            <input id="password" type="text" name="password" value="{{ old('password', 'password123') }}"
-                                   class="w-full rounded-xl border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-teal-600 focus:ring-teal-600">
-                        </div>
+                    <div>
+                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                            Account Password <span class="font-normal text-slate-400">(Default: password123)</span>
+                        </label>
+                        <input id="password" type="password" name="password"
+                               placeholder="Leave blank for default password"
+                               class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">
                     </div>
                 </div>
 
@@ -83,7 +78,7 @@
                             Medical Qualifications *
                         </label>
                         <input id="qualification" type="text" name="qualification" value="{{ old('qualification') }}" required
-                               placeholder="e.g. MBBS, FCPS, MD"
+                               placeholder="e.g., MBBS, FCPS (Cardiology)"
                                class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">
                     </div>
 
@@ -92,7 +87,7 @@
                             Phone Number *
                         </label>
                         <input id="phone" type="text" name="phone" value="{{ old('phone') }}" required
-                               placeholder="017xxxxxxxx"
+                               placeholder="e.g., 01712345678"
                                class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">
                     </div>
                 </div>
@@ -110,25 +105,24 @@
                         <label for="consultation_fee" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                             Consultation Fee (BDT ৳) *
                         </label>
-                        <input id="consultation_fee" type="number" step="50" name="consultation_fee" value="{{ old('consultation_fee', 600) }}" min="0" required
+                        <input id="consultation_fee" type="number" step="50" name="consultation_fee" value="{{ old('consultation_fee', 800) }}" min="0" required
                                class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">
                     </div>
                 </div>
 
                 <div>
                     <label for="bio" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Professional Biography & Clinical Focus
+                        Professional Biography &amp; Clinical Focus
                     </label>
                     <textarea id="bio" name="bio" rows="3"
-                              placeholder="Brief summary of specialized expertise, hospital affiliations, etc..."
+                              placeholder="Short overview of clinical experience and areas of expertise..."
                               class="w-full rounded-2xl border-slate-200 bg-slate-50 p-4 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">{{ old('bio') }}</textarea>
                 </div>
 
                 <div class="flex items-center gap-2 pt-1">
-                    <input type="checkbox" id="is_available" name="is_available" value="1" checked
-                           class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                    <input type="checkbox" id="is_available" name="is_available" value="1" checked>
                     <label for="is_available" class="text-xs font-semibold text-slate-700">
-                        Mark doctor as currently available for patient bookings
+                        Mark doctor as immediately available for patient bookings
                     </label>
                 </div>
 
@@ -139,7 +133,7 @@
                     </a>
                     <button type="submit"
                             class="rounded-xl bg-teal-700 hover:bg-teal-800 px-6 py-2.5 text-xs font-bold text-white transition shadow-sm">
-                        Save & Register Physician
+                        Register Physician
                     </button>
                 </div>
             </form>

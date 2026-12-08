@@ -68,12 +68,12 @@ class DoctorAppointmentController extends Controller
             'status' => $validated['status'],
         ];
 
-        // Only update consultation notes if the field was passed in the request
+        // Preserve existing clinical notes if only quick status action was clicked
         if ($request->has('consultation_notes')) {
             $updateData['consultation_notes'] = $validated['consultation_notes'];
         }
 
-        // When confirmed, ensure telemedicine meeting link is present
+        // Ensure virtual room link is provisioned when confirmed
         if ($validated['status'] === 'confirmed' && empty($appointment->meeting_link)) {
             $secretKey = config('app.key') ?: 'shebadoc-telemedicine';
             $updateData['meeting_link'] = 'https://meet.jit.si/shebadoc-' . substr(md5($appointment->id . $secretKey), 0, 10);

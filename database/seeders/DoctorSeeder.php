@@ -116,12 +116,11 @@ class DoctorSeeder extends Seeder
             $userEmail = $doctorData['user_email'];
             unset($doctorData['user_email']);
 
-            // Create or update doctor user account
             $user = User::updateOrCreate(
                 ['email' => $userEmail],
                 [
                     'name' => $doctorData['name'],
-                    'password' => bcrypt('password123'),
+                    'password' => 'password123',
                     'role' => 'doctor',
                     'email_verified_at' => now(),
                 ]
@@ -136,5 +135,3 @@ class DoctorSeeder extends Seeder
         }
     }
 }
-
-

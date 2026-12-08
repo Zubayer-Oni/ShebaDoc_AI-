@@ -36,7 +36,6 @@
 
         {{-- Global Metrics Grid --}}
         <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            
             <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Doctors</p>
                 <div class="mt-3 flex items-baseline justify-between">
@@ -76,10 +75,9 @@
                 </div>
                 <p class="mt-2 text-[11px] text-slate-400">Concluded Patient Consultations</p>
             </div>
-
         </section>
 
-        {{-- Recent Platform Activity Stream --}}
+        {{-- Recent Platform Appointments --}}
         <section class="space-y-4">
             <div class="flex items-center justify-between">
                 <div>
@@ -100,46 +98,43 @@
                     <div class="divide-y divide-slate-100">
                         @foreach ($recentAppointments as $apt)
                             <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-slate-50/50 transition">
-                                <div class="space-y-1">
+                                <div>
                                     <div class="flex items-center gap-2">
                                         <span class="text-xs font-bold text-slate-400">#{{ $apt->id }}</span>
                                         <span class="font-bold text-slate-900 text-sm">{{ $apt->user->name }}</span>
-                                        <span class="text-slate-300">&rarr;</span>
-                                        <span class="font-semibold text-teal-800 text-sm">{{ $apt->doctor_name ?? 'Specialist' }}</span>
-                                        <span class="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">
-                                            {{ $apt->specialty }}
-                                        </span>
+                                        <span class="text-xs text-slate-400">&rarr;</span>
+                                        <span class="font-semibold text-teal-800 text-xs">{{ $apt->doctor_name ?? ($apt->doctor->name ?? 'Specialist') }}</span>
+                                        <span class="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">{{ $apt->specialty }}</span>
                                     </div>
-                                    <p class="text-xs text-slate-500">
-                                        Scheduled for: {{ $apt->appointment_date->format('d M Y') }} at {{ $apt->appointment_time }}
+                                    <p class="text-[11px] text-slate-500 mt-1">
+                                        {{ $apt->appointment_date->format('d M Y') }} at {{ $apt->appointment_time }}
                                     </p>
                                 </div>
-
-                                <div class="flex items-center gap-2 shrink-0">
-                                    @php
-                                        $badge = match ($apt->status) {
-                                            'confirmed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                            'completed' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                            'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
-                                            default => 'bg-amber-50 text-amber-700 border-amber-200',
-                                        };
-                                    @endphp
-                                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold border uppercase {{ $badge }}">
-                                        {{ $apt->status }}
-                                    </span>
-                                    @if (!empty($apt->meeting_link))
-                                        <a href="{{ $apt->meeting_link }}" target="_blank" rel="noopener noreferrer"
-                                           class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition">
-                                            📹 Room Link
-                                        </a>
-                                    @endif
-                                </div>
+                                <span class="w-fit rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase {{ $apt->status === 'confirmed' ? 'bg-emerald-50 text-emerald-700' : ($apt->status === 'completed' ? 'bg-blue-50 text-blue-700' : ($apt->status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700')) }}">
+                                    {{ $apt->status }}
+                                </span>
                             </div>
                         @endforeach
                     </div>
                 @endif
             </div>
         </section>
+
+        {{-- Department Distribution --}}
+        @if ($specialtyStats->isNotEmpty())
+            <section class="space-y-4">
+                <h2 class="text-xl font-extrabold text-slate-900">Department Coverage</h2>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    @foreach ($specialtyStats as $stat)
+                        <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                            <p class="text-xs font-bold text-slate-700">{{ $stat->specialty }}</p>
+                            <p class="mt-1 text-2xl font-black text-teal-700">{{ $stat->count }}</p>
+                            <p class="text-[11px] text-slate-400">Doctor(s)</p>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
     </div>
 </x-app-layout>

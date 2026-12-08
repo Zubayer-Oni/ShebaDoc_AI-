@@ -12,7 +12,21 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', 'Figtree', ...defaultTheme.fontFamily.sans],
+            },
+            keyframes: {
+                'slide-up': {
+                    '0%': { opacity: '0', transform: 'translateY(14px)' },
+                    '100%': { opacity: '1', transform: 'translateY(0)' },
+                },
+                'fade-in': {
+                    '0%': { opacity: '0' },
+                    '100%': { opacity: '1' },
+                },
+            },
+            animation: {
+                'slide-up': 'slide-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
+                'fade-in': 'fade-in 0.35s ease-out both',
             },
         },
     },

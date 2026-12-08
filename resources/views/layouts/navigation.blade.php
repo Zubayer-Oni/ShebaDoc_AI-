@@ -1,16 +1,15 @@
-
 <nav x-data="{ open: false, userMenu: false }"
-     class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+     class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur">
 
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex min-h-20 items-center justify-between gap-4 py-3">
 
             {{-- Brand --}}
             <a href="{{ route('home') }}"
-               class="flex shrink-0 items-center gap-3"
+               class="flex shrink-0 items-center gap-3 group"
                aria-label="Sheba Doc Home">
 
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-700 text-2xl font-bold text-white shadow-md">
+                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-700 text-2xl font-bold text-white shadow-md transition-transform group-hover:scale-105">
                     S
                 </div>
 
@@ -27,7 +26,7 @@
             {{-- Desktop Navigation --}}
             <div class="hidden items-center gap-5 lg:flex">
                 <a href="{{ route('home') }}"
-                   class="{{ request()->routeIs('home') ? 'text-teal-700' : 'text-slate-600' }} text-sm font-semibold transition hover:text-teal-700">
+                   class="{{ request()->routeIs('home') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-semibold transition hover:text-teal-700">
                     Home
                 </a>
 
@@ -36,26 +35,60 @@
                     Services
                 </a>
 
+                <a href="{{ route('doctors.index') }}"
+                   class="{{ request()->routeIs('doctors.*') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                    Doctors
+                </a>
+
                 @auth
-                    <a href="{{ route('dashboard') }}"
-                       class="{{ request()->routeIs('dashboard') ? 'text-teal-700' : 'text-slate-600' }} text-sm font-semibold transition hover:text-teal-700">
-                        Dashboard
-                    </a>
+                    @if (Auth::user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="{{ request()->routeIs('admin.dashboard') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-semibold transition hover:text-teal-700">
+                            Admin Dashboard
+                        </a>
+                        <a href="{{ route('admin.doctors.index') }}"
+                           class="{{ request()->routeIs('admin.doctors.*') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                            Manage Doctors
+                        </a>
+                        <a href="{{ route('admin.appointments.index') }}"
+                           class="{{ request()->routeIs('admin.appointments.*') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                            All Appointments
+                        </a>
+                    @elseif (Auth::user()->isDoctor())
+                        <a href="{{ route('doctor.dashboard') }}"
+                           class="{{ request()->routeIs('doctor.dashboard') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-semibold transition hover:text-teal-700">
+                            Doctor Dashboard
+                        </a>
+                        <a href="{{ route('doctor.appointments.index') }}"
+                           class="{{ request()->routeIs('doctor.appointments.*') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                            Consultation Queue
+                        </a>
+                    @else
+                        <a href="{{ route('dashboard') }}"
+                           class="{{ request()->routeIs('dashboard') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-semibold transition hover:text-teal-700">
+                            Dashboard
+                        </a>
 
-                    <a href="{{ route('patient-profile.show') }}"
-                       class="{{ request()->routeIs('patient-profile.*') ? 'text-teal-700' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
-                        Patient Profile
-                    </a>
+                        <a href="{{ route('ai.index') }}"
+                           class="{{ request()->routeIs('ai.*') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                            ✨ AI Triage
+                        </a>
 
-                    <a href="{{ route('appointments.create') }}"
-                       class="{{ request()->routeIs('appointments.create') ? 'text-teal-700' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
-                        Book Appointment
-                    </a>
+                        <a href="{{ route('patient-profile.show') }}"
+                           class="{{ request()->routeIs('patient-profile.*') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                            Patient Profile
+                        </a>
 
-                    <a href="{{ route('appointments.index') }}"
-                       class="{{ request()->routeIs('appointments.index') ? 'text-teal-700' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
-                        My Appointments
-                    </a>
+                        <a href="{{ route('appointments.create') }}"
+                           class="{{ request()->routeIs('appointments.create') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                            Book Appointment
+                        </a>
+
+                        <a href="{{ route('appointments.index') }}"
+                           class="{{ request()->routeIs('appointments.index') ? 'text-teal-700 font-bold' : 'text-slate-600' }} text-sm font-medium transition hover:text-teal-700">
+                            My Appointments
+                        </a>
+                    @endif
                 @endauth
             </div>
 
@@ -68,7 +101,7 @@
                     </a>
 
                     <a href="{{ route('register') }}"
-                       class="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700">
+                       class="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 shadow-sm">
                         Get Started
                     </a>
                 </div>
@@ -110,23 +143,69 @@
                          class="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
 
                         <div class="border-b border-slate-100 bg-slate-50 px-5 py-4">
-                            <p class="truncate font-semibold text-slate-900">
-                                {{ Auth::user()->name }}
-                            </p>
+                            <div class="flex items-center justify-between">
+                                <p class="truncate font-semibold text-slate-900">
+                                    {{ Auth::user()->name }}
+                                </p>
+                                <span class="uppercase text-[9px] font-black px-2 py-0.5 rounded {{ Auth::user()->isAdmin() ? 'bg-purple-100 text-purple-800' : (Auth::user()->isDoctor() ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800') }}">
+                                    {{ Auth::user()->role ?? 'patient' }}
+                                </span>
+                            </div>
                             <p class="mt-1 break-all text-xs text-slate-500">
                                 {{ Auth::user()->email }}
                             </p>
                         </div>
 
                         <div class="p-2">
-                            <a href="{{ route('patient-profile.show') }}"
-                               class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
-                                <span aria-hidden="true">&#9786;</span>
-                                Patient Profile
-                            </a>
+                            @if (Auth::user()->isAdmin())
+                                <a href="{{ route('admin.dashboard') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#128202;</span>
+                                    Admin Dashboard
+                                </a>
+                                <a href="{{ route('admin.doctors.index') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#9877;</span>
+                                    Manage Doctors
+                                </a>
+                                <a href="{{ route('admin.appointments.index') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#128221;</span>
+                                    All Appointments
+                                </a>
+                            @elseif (Auth::user()->isDoctor())
+                                <a href="{{ route('doctor.dashboard') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#129658;</span>
+                                    Doctor Practice Portal
+                                </a>
+                                <a href="{{ route('doctor.appointments.index') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#128197;</span>
+                                    Consultation Queue
+                                </a>
+                            @else
+                                <a href="{{ route('dashboard') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#128202;</span>
+                                    Health Dashboard
+                                </a>
+                                <a href="{{ route('patient-profile.show') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#9786;</span>
+                                    Patient Profile
+                                </a>
+                                <a href="{{ route('appointments.index') }}"
+                                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                                    <span aria-hidden="true">&#128197;</span>
+                                    My Appointments
+                                </a>
+                            @endif
+
+                            <div class="my-1 border-t border-slate-100"></div>
 
                             <a href="{{ route('profile.edit') }}"
-                               class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
+                               class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
                                 <span aria-hidden="true">&#9881;</span>
                                 Account Settings
                             </a>
@@ -198,34 +277,69 @@
                 Services
             </a>
 
+            <a href="{{ route('doctors.index') }}"
+               class="block rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800">
+                Doctors
+            </a>
+
             @auth
-                <a href="{{ route('dashboard') }}"
-                   class="block rounded-xl px-4 py-3 text-sm font-semibold text-teal-800 hover:bg-teal-50">
-                    Dashboard
-                </a>
-
-                <a href="{{ route('patient-profile.show') }}"
-                   class="block rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-teal-50">
-                    Patient Profile
-                </a>
-
-                <a href="{{ route('appointments.create') }}"
-                   class="block rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-teal-50">
-                    Book Appointment
-                </a>
-
-                <a href="{{ route('appointments.index') }}"
-                   class="block rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-teal-50">
-                    My Appointments
-                </a>
+                @if (Auth::user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                        Admin Dashboard
+                    </a>
+                    <a href="{{ route('admin.doctors.index') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-teal-50">
+                        Manage Doctors
+                    </a>
+                    <a href="{{ route('admin.appointments.index') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-teal-50">
+                        All Appointments
+                    </a>
+                @elseif (Auth::user()->isDoctor())
+                    <a href="{{ route('doctor.dashboard') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                        Doctor Practice Portal
+                    </a>
+                    <a href="{{ route('doctor.appointments.index') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-teal-50">
+                        Consultation Queue
+                    </a>
+                @else
+                    <a href="{{ route('dashboard') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                        Health Dashboard
+                    </a>
+                    <a href="{{ route('ai.index') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                        ✨ AI Triage
+                    </a>
+                    <a href="{{ route('patient-profile.show') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-teal-50">
+                        Patient Profile
+                    </a>
+                    <a href="{{ route('appointments.create') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-teal-50">
+                        Book Appointment
+                    </a>
+                    <a href="{{ route('appointments.index') }}"
+                       class="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-teal-50">
+                        My Appointments
+                    </a>
+                @endif
 
                 <a href="{{ route('profile.edit') }}"
-                   class="block rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-teal-50">
+                   class="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-teal-50">
                     Account Settings
                 </a>
 
                 <div class="mt-3 border-t border-slate-100 px-4 py-3">
-                    <p class="font-semibold text-slate-800">{{ Auth::user()->name }}</p>
+                    <div class="flex items-center justify-between">
+                        <p class="font-semibold text-slate-800">{{ Auth::user()->name }}</p>
+                        <span class="uppercase text-[9px] font-black px-2 py-0.5 rounded {{ Auth::user()->isAdmin() ? 'bg-purple-100 text-purple-800' : (Auth::user()->isDoctor() ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800') }}">
+                            {{ Auth::user()->role ?? 'patient' }}
+                        </span>
+                    </div>
                     <p class="mt-1 break-all text-sm text-slate-500">{{ Auth::user()->email }}</p>
                 </div>
 

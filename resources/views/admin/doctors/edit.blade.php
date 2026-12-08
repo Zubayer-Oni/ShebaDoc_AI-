@@ -99,7 +99,7 @@
 
                 <div>
                     <label for="bio" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Professional Biography & Clinical Focus
+                        Professional Biography &amp; Clinical Focus
                     </label>
                     <textarea id="bio" name="bio" rows="4"
                               class="w-full rounded-2xl border-slate-200 bg-slate-50 p-4 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:ring-teal-600">{{ old('bio', $doctor->bio) }}</textarea>

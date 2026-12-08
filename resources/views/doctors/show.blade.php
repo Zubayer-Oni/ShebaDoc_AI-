@@ -1,6 +1,5 @@
-
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8 animate-slide-up">
         <div class="mx-auto max-w-4xl">
 
             <a href="{{ route('doctors.index') }}"
@@ -116,7 +115,6 @@
                             </div>
                         @endif
                     </div>
-
 
                 </div>
             </div>

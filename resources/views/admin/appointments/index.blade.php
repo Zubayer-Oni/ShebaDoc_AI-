@@ -49,8 +49,8 @@
                         <tr>
                             <th class="p-4">ID</th>
                             <th class="p-4">Patient</th>
-                            <th class="p-4">Doctor & Department</th>
-                            <th class="p-4">Date & Time</th>
+                            <th class="p-4">Doctor &amp; Department</th>
+                            <th class="p-4">Date &amp; Time</th>
                             <th class="p-4">Status</th>
                             <th class="p-4">Virtual Room Link</th>
                         </tr>
@@ -88,21 +88,19 @@
                                     </span>
                                 </td>
                                 <td class="p-4">
-                                    @if (!empty($apt->meeting_link))
+                                    @if (!empty($apt->meeting_link) && $apt->status === 'confirmed')
                                         <a href="{{ $apt->meeting_link }}" target="_blank" rel="noopener noreferrer"
-                                           class="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 px-2.5 py-1 text-[11px] font-bold border border-teal-200 transition">
-                                            📹 Join Room
+                                           class="text-teal-700 hover:underline font-semibold">
+                                            📹 Jitsi Room
                                         </a>
                                     @else
-                                        <span class="text-slate-400 text-[11px]">N/A</span>
+                                        <span class="text-slate-300">N/A</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="p-8 text-center text-slate-400">
-                                    No consultations found.
-                                </td>
+                                <td colspan="6" class="p-8 text-center text-slate-400">No appointments recorded.</td>
                             </tr>
                         @endforelse
                     </tbody>
