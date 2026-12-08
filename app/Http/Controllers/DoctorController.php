@@ -45,8 +45,6 @@ class DoctorController extends Controller
      */
     public function show(Doctor $doctor)
     {
-        abort_unless($doctor->is_available, 404);
-
         return view('doctors.show', compact('doctor'));
     }
 }
