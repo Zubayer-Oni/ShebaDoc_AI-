@@ -16,10 +16,16 @@ class DoctorController extends Controller
             ->where('is_available', true);
 
         if ($request->filled('specialty')) {
-            $query->where(
-                'specialty',
-                $request->input('specialty')
-            );
+            $query->where('specialty', $request->input('specialty'));
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('qualification', 'like', "%{$search}%")
+                  ->orWhere('specialty', 'like', "%{$search}%");
+            });
         }
 
         $doctors = $query
@@ -41,12 +47,10 @@ class DoctorController extends Controller
     }
 
     /**
-     * Display a single doctor.
+     * Display a single doctor (renders offline status gracefully if unavailable).
      */
     public function show(Doctor $doctor)
     {
-        abort_unless($doctor->is_available, 404);
-
         return view('doctors.show', compact('doctor'));
     }
 }

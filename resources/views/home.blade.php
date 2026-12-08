@@ -266,9 +266,15 @@
                             health information and possible next steps.
                         </p>
 
-                        <a href="{{ route('register') }}" class="text-link">
-                            Get started <span>→</span>
-                        </a>
+                        @auth
+                            <a href="{{ route('ai.index') }}" class="text-link">
+                                Open AI Triage <span>→</span>
+                            </a>
+                        @else
+                            <a href="{{ route('register') }}" class="text-link">
+                                Get started <span>→</span>
+                            </a>
+                        @endauth
 
                         <span class="featured-badge">AI-ASSISTED</span>
                     </article>
@@ -405,7 +411,7 @@
                         <p>Heart health</p>
                     </a>
 
-                    <a href="{{ route('doctors.index', ['specialty' => 'Medicine']) }}"
+                    <a href="{{ route('doctors.index', ['specialty' => 'General Medicine']) }}"
                        class="specialty-card">
                         <span class="specialty-icon">✚</span>
                         <h3>General Medicine</h3>

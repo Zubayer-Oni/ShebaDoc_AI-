@@ -1,6 +1,5 @@
-
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8 animate-slide-up">
         <div class="mx-auto max-w-4xl">
 
             <a href="{{ route('doctors.index') }}"
@@ -65,8 +64,8 @@
 
                         <div class="rounded-xl bg-slate-50 p-5">
                             <p class="text-sm text-slate-500">Availability</p>
-                            <p class="mt-2 font-semibold text-green-700">
-                                Available for Consultation
+                            <p class="mt-2 font-semibold {{ $doctor->is_available ? 'text-green-700' : 'text-rose-600' }}">
+                                {{ $doctor->is_available ? 'Available for Consultation' : 'Currently Offline / Unavailable' }}
                             </p>
                         </div>
 
@@ -92,23 +91,30 @@
                     @endif
 
                     <div class="mt-8 border-t border-slate-200 pt-6">
-                        @auth
-                            <a href="{{ route('appointments.create') }}"
-                               class="inline-flex w-full items-center justify-center rounded-xl bg-teal-700 px-6 py-3 font-semibold text-white hover:bg-teal-800 sm:w-auto">
-                                Book an Appointment
-                            </a>
+                        @if ($doctor->is_available)
+                            @auth
+                                <a href="{{ route('appointments.create', ['doctor_id' => $doctor->id, 'specialty' => $doctor->specialty]) }}"
+                                   class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3.5 font-bold text-white shadow-md shadow-teal-900/10 hover:bg-teal-800 transition sm:w-auto">
+                                    📅 Book Appointment with {{ $doctor->name }} &rarr;
+                                </a>
+                            @else
+                                <a href="{{ route('login') }}"
+                                   class="inline-flex w-full items-center justify-center rounded-xl bg-teal-700 px-6 py-3.5 font-bold text-white shadow-md shadow-teal-900/10 hover:bg-teal-800 transition sm:w-auto">
+                                    Login to Book Appointment &rarr;
+                                </a>
+                            @endauth
                         @else
-                            <a href="{{ route('login') }}"
-                               class="inline-flex w-full items-center justify-center rounded-xl bg-teal-700 px-6 py-3 font-semibold text-white hover:bg-teal-800 sm:w-auto">
-                                Login to Book an Appointment
-                            </a>
-                        @endauth
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                <span class="rounded-xl bg-slate-100 border border-slate-200 px-5 py-3 text-xs font-bold text-slate-500">
+                                    This physician is currently offline and not taking new bookings.
+                                </span>
+                                <a href="{{ route('doctors.index', ['specialty' => $doctor->specialty]) }}"
+                                   class="text-xs font-bold text-teal-700 hover:text-teal-900 underline">
+                                    Browse available {{ $doctor->specialty }} doctors &rarr;
+                                </a>
+                            </div>
+                        @endif
                     </div>
-
-                    <p class="mt-4 text-sm text-slate-500">
-                        Note: The appointment form currently opens separately.
-                        Doctor-specific selection will be connected in a later step.
-                    </p>
 
                 </div>
             </div>

@@ -11,12 +11,21 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->isDoctor()) {
+            return redirect()->route('doctor.dashboard');
+        }
+
         $appointmentsQuery = Appointment::where('user_id', $user->id);
 
         $totalAppointments = (clone $appointmentsQuery)->count();
 
         $upcomingAppointments = (clone $appointmentsQuery)
-            ->where('status', 'pending')
+            ->with('doctor')
+            ->whereIn('status', ['pending', 'confirmed'])
             ->whereDate('appointment_date', '>=', today())
             ->orderBy('appointment_date')
             ->orderBy('appointment_time')

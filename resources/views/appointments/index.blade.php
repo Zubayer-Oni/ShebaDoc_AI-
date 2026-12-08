@@ -1,28 +1,33 @@
-
 <x-app-layout>
-    <div class="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8 animate-slide-up">
         <div class="mx-auto max-w-6xl">
 
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <a href="{{ route('dashboard') }}"
-                       class="text-sm font-semibold text-teal-700 hover:text-teal-900">
+                       class="text-sm font-semibold text-teal-700 hover:text-teal-900 transition">
                         &larr; Back to Dashboard
                     </a>
 
                     <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900">
-                        My Appointments
+                        My Appointments &amp; Teleconsultations
                     </h1>
 
                     <p class="mt-2 text-sm text-slate-500">
-                        View and track your appointment requests.
+                        Manage your upcoming doctor consultations and access your telemedicine video links.
                     </p>
                 </div>
 
-                <a href="{{ route('appointments.create') }}"
-                   class="inline-flex items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800">
-                    + Book Appointment
-                </a>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('ai.index') }}"
+                       class="inline-flex items-center justify-center rounded-xl border border-teal-300 bg-teal-50 px-4 py-3 text-sm font-bold text-teal-800 hover:bg-teal-100 transition">
+                        ✨ AI Triage
+                    </a>
+                    <a href="{{ route('appointments.create') }}"
+                       class="inline-flex items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800">
+                        + Book Appointment
+                    </a>
+                </div>
             </div>
 
             @if (session('success'))
@@ -57,7 +62,7 @@
                         </h2>
 
                         <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                            You haven't submitted an appointment request.
+                            You have not booked a consultation yet.
                             Book your first appointment to see it here.
                         </p>
 
@@ -70,97 +75,106 @@
                     <div class="divide-y divide-slate-100">
                         @foreach ($appointments as $appointment)
                             <article class="p-5 transition hover:bg-slate-50/70 sm:p-6">
-
                                 <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-
                                     <div class="min-w-0">
-                                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                            Appointment #{{ $appointment->id }}
-                                        </p>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                                Appointment #{{ $appointment->id }}
+                                            </span>
+                                            <span class="text-xs text-slate-300">&bull;</span>
+                                            <span class="text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded">
+                                                {{ $appointment->specialty }}
+                                            </span>
+                                        </div>
 
                                         <h2 class="mt-2 text-lg font-bold text-slate-900">
-                                            {{ $appointment->specialty }}
+                                            {{ $appointment->doctor_name ?? ($appointment->doctor->name ?? 'Verified Specialist Assigned') }}
                                         </h2>
 
-                                        <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+                                        <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
                                             <span>
-                                                <strong class="font-semibold text-slate-700">
-                                                    Date:
-                                                </strong>
+                                                <strong class="font-semibold text-slate-700">Date:</strong>
                                                 {{ $appointment->appointment_date->format('d M Y') }}
                                             </span>
 
                                             <span>
-                                                <strong class="font-semibold text-slate-700">
-                                                    Time:
-                                                </strong>
+                                                <strong class="font-semibold text-slate-700">Time:</strong>
                                                 {{ $appointment->appointment_time }}
                                             </span>
+
+                                            @if ($appointment->doctor)
+                                                <span>
+                                                    <strong class="font-semibold text-slate-700">Fee:</strong>
+                                                    ৳{{ number_format($appointment->doctor->consultation_fee, 0) }}
+                                                </span>
+                                            @endif
                                         </div>
 
                                         @if ($appointment->symptoms)
-                                            <div class="mt-4 max-w-2xl">
-                                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                                    Reason provided
+                                            <div class="mt-3 max-w-2xl">
+                                                <p class="text-xs text-slate-500 line-clamp-2">
+                                                    <strong class="text-slate-600">Symptoms:</strong> {{ $appointment->symptoms }}
                                                 </p>
+                                            </div>
+                                        @endif
 
-                                                <p class="mt-1 whitespace-pre-line break-words text-sm leading-6 text-slate-600">{{ $appointment->symptoms }}</p>
+                                        @if ($appointment->status === 'confirmed' && !empty($appointment->meeting_link))
+                                            <div class="mt-4 flex items-center gap-3">
+                                                <a href="{{ $appointment->meeting_link }}" target="_blank" rel="noopener noreferrer"
+                                                   class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm transition">
+                                                    📹 Join Video Teleconsultation
+                                                </a>
+                                                <span class="text-[11px] text-slate-400">Secure Browser Room</span>
                                             </div>
                                         @endif
                                     </div>
 
                                     <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
-
                                         @php
                                             $statusClasses = match ($appointment->status) {
-                                                'confirmed' => 'bg-blue-50 text-blue-700 ring-blue-600/20',
-                                                'completed' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-                                                'cancelled' => 'bg-red-50 text-red-700 ring-red-600/20',
+                                                'confirmed' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+                                                'completed' => 'bg-blue-50 text-blue-700 ring-blue-600/20',
+                                                'rejected' => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+                                                'cancelled' => 'bg-slate-100 text-slate-700 ring-slate-600/20',
                                                 default => 'bg-amber-50 text-amber-700 ring-amber-600/20',
                                             };
                                         @endphp
 
-                                        <span class="inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-bold capitalize ring-1 ring-inset {{ $statusClasses }}">
+                                        <span class="inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-bold capitalize ring-1 ring-inset {{ $statusClasses }}">
                                             {{ $appointment->status }}
                                         </span>
 
-                                        @if ($appointment->status === 'pending')
-                                            <form
-                                                action="{{ route('appointments.cancel', $appointment->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Are you sure you want to cancel this appointment?');"
-                                            >
-                                                @csrf
-                                                @method('PATCH')
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('appointments.show', $appointment->id) }}"
+                                               class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                                View Details &rarr;
+                                            </a>
 
-                                                <button
-                                                    type="submit"
-                                                    class="inline-flex items-center justify-center rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                                                >
-                                                    Cancel Appointment
-                                                </button>
-                                            </form>
-                                        @endif
-
+                                            @if ($appointment->status === 'pending' || $appointment->status === 'confirmed')
+                                                <form action="{{ route('appointments.cancel', $appointment->id) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="inline-flex items-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 transition">
+                                                        Cancel
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
                             </article>
                         @endforeach
                     </div>
 
-                    @if ($appointments->hasPages())
-                        <div class="border-t border-slate-100 p-5">
-                            {{ $appointments->links() }}
-                        </div>
-                    @endif
+                    <div class="p-5 border-t border-slate-100">
+                        {{ $appointments->links() }}
+                    </div>
                 @endif
+
             </div>
-
-            <p class="mt-5 text-xs leading-5 text-slate-400">
-                Appointment requests remain pending until confirmed.
-                Only pending appointments can currently be cancelled.
-            </p>
-
         </div>
     </div>
 </x-app-layout>
