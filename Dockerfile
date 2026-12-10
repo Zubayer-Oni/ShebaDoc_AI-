@@ -30,10 +30,13 @@ RUN apt-get update && apt-get install -y \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
-# Point Apache DocumentRoot to Laravel's /public directory
+# Point Apache DocumentRoot to Laravel's /public directory & allow .htaccess overrides
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+ENV APP_ENV=production
+ENV LOG_CHANNEL=stderr
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
-    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
+    && sed -ri -e 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -50,8 +53,9 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction
 # Prepare writable Laravel directories & SQLite database file
 RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache bootstrap/cache database \
     && touch database/database.sqlite \
-    && chown -R www-data:www-data storage bootstrap/cache database \
-    && chmod -R 775 storage bootstrap/cache database
+    && chown -R www-data:www-data storage bootstrap/cache database public \
+    && chmod -R 775 storage bootstrap/cache database \
+    && chmod -R 755 public
 
 # Render sets $PORT dynamically (default 10000); bind Apache to $PORT on boot
 EXPOSE 10000
