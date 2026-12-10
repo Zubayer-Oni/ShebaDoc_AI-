@@ -1,0 +1,9 @@
+.git
+.env
+vendor/
+node_modules/
+public/build/
+
+storage/logs/*.log
+LOGIN_CREDENTIALS.txt
+upload.txt
